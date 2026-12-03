@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed } from "vue"
 
-  type ButtonSize = "fit" | "medium" | "block" | "narrow"
+  type ButtonSize = "fit" | "small" | "medium" | "block" | "narrow"
 
   const props = withDefaults(
     defineProps<{
@@ -25,14 +25,16 @@
 
   const sizeClass = computed(() => {
     switch (resolvedSize.value) {
+      case "small":
+        return "h-12 w-auto max-w-full px-5 py-3 text-[16px] leading-[22px]"
       case "medium":
-        return "h-16 min-w-[273px] w-auto px-6 py-4"
+        return "h-16 min-w-[273px] w-auto px-6 py-4 text-[18px] leading-[25px]"
       case "block":
-        return "h-16 w-[376px] max-w-full px-6 py-4"
+        return "h-16 w-[376px] max-w-full px-6 py-4 text-[18px] leading-[25px]"
       case "narrow":
-        return "h-16 min-w-[271px] w-auto px-6 py-4"
+        return "h-16 min-w-[271px] w-auto px-6 py-4 text-[18px] leading-[25px]"
       default:
-        return "h-16 w-auto max-w-full px-8 py-4"
+        return "h-16 w-auto max-w-full px-8 py-4 text-[18px] leading-[25px]"
     }
   })
 </script>
@@ -40,7 +42,7 @@
 <template>
   <a
     :href="href || '#'"
-    class="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] text-center font-serif text-[18px] font-bold leading-[25px] transition"
+    class="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] text-center font-serif font-bold transition"
     :class="[
       sizeClass,
       invert

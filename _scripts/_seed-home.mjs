@@ -36,6 +36,8 @@ const sections = [
     body: "Zofingen Treuhand AG bietet Ihnen massgeschneiderte Treuhanddienstleistungen wie digitale Buchhaltung, Lohnbuchhaltung und Steuerberatung für KMUs. Mit unserer Kombination aus persönlicher Betreuung und digitaler Effizienz entlasten wir Sie bei administrativen Aufgaben und optimieren Ihre Finanzprozesse.",
     ctaLabel: "Beratungsgespräch vereinbaren",
     ctaHref: CALENDLY_30,
+    ctaSecondaryLabel: "Buchhaltungskosten-Rechner",
+    ctaSecondaryHref: "#buchhaltungskosten-rechner",
     image: HERO_IMAGE,
     align: "left",
     _orbi: { component: "SectionHero" },
@@ -78,9 +80,9 @@ const sections = [
   },
   {
     title: "Was kostet Ihre Buchhaltung?",
-    body: "Sie erhalten von uns eine transparente Offerte, abgestimmt auf Umfang und Belegmenge Ihres Unternehmens.",
-    ctaLabel: "Offerte anfragen",
-    ctaHref: KONTAKT,
+    embedSrc:
+      "https://app.orbitype.com/apps/public/8d0844df-fdf7-452d-8336-ecfd15e40498",
+    embedTitle: "Buchhaltungskosten-Rechner Zofingen Treuhand AG",
     _orbi: { component: "SectionCalculator" },
   },
   {
