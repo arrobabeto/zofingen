@@ -2,7 +2,11 @@
   import { onMounted, onUnmounted, ref } from "vue"
 
   const FALLBACK_HEIGHT_PX = 600
-  const HEIGHT_PADDING_PX = 16
+  /** Small buffer for Orbitype chrome; keep low so we don't invent empty space. */
+  const HEIGHT_PADDING_PX = 8
+  /** Safety ceiling only — never a target height. */
+  const MAX_HEIGHT_PX = 1200
+  const MIN_DELTA_PX = 8
   const HEIGHT_MESSAGE_TYPE = "zt-calculator-height"
 
   const props = withDefaults(
@@ -22,7 +26,9 @@
 
   const iframeRef = ref<HTMLIFrameElement | null>(null)
   const iframeHeightPx = ref(FALLBACK_HEIGHT_PX)
+  let lastContentHeight = 0
   let loggedOrigin = false
+  let applyTimer: ReturnType<typeof setTimeout> | null = null
 
   function isOrbitypeOrigin(origin: string): boolean {
     try {
@@ -33,10 +39,45 @@
     }
   }
 
+  function applyHeight(reportedContentHeight: number) {
+    const iframe = iframeRef.value
+    const currentIframeHeight = iframe?.clientHeight || iframeHeightPx.value
+
+    // Same content height already applied.
+    if (Math.abs(reportedContentHeight - lastContentHeight) < MIN_DELTA_PX) return
+
+    // Feedback: shell re-reports ~current iframe size after our resize.
+    if (
+      Math.abs(reportedContentHeight - currentIframeHeight) <=
+      HEIGHT_PADDING_PX + 4
+    ) {
+      return
+    }
+
+    // Feedback: tiny growth (~padding) after we already sized from content.
+    if (
+      lastContentHeight > 0 &&
+      reportedContentHeight > lastContentHeight &&
+      reportedContentHeight - lastContentHeight <= HEIGHT_PADDING_PX + 4
+    ) {
+      return
+    }
+
+    // Use the reported content height — do not stretch toward the safety max.
+    const next = Math.min(
+      reportedContentHeight + HEIGHT_PADDING_PX,
+      MAX_HEIGHT_PX,
+    )
+
+    if (Math.abs(next - iframeHeightPx.value) < MIN_DELTA_PX) return
+
+    lastContentHeight = reportedContentHeight
+    iframeHeightPx.value = next
+  }
+
   function onMessage(event: MessageEvent) {
     if (event.data?.type !== HEIGHT_MESSAGE_TYPE) return
 
-    // First matching message: log origin so we can tighten the allowlist if needed.
     if (!loggedOrigin) {
       loggedOrigin = true
       console.info("[zt-calculator] postMessage origin:", event.origin)
@@ -47,7 +88,11 @@
     const height = Number(event.data.height)
     if (!Number.isFinite(height) || height <= 0) return
 
-    iframeHeightPx.value = Math.round(height) + HEIGHT_PADDING_PX
+    if (applyTimer) clearTimeout(applyTimer)
+    applyTimer = setTimeout(() => {
+      applyHeight(Math.round(height))
+      applyTimer = null
+    }, 50)
   }
 
   onMounted(() => {
@@ -56,6 +101,7 @@
 
   onUnmounted(() => {
     window.removeEventListener("message", onMessage)
+    if (applyTimer) clearTimeout(applyTimer)
   })
 </script>
 
@@ -72,7 +118,7 @@
         >
           {{ title }}
         </h2>
-        <div class="w-full rounded-[10px]">
+        <div class="w-full overflow-hidden rounded-[10px]">
           <iframe
             ref="iframeRef"
             :src="props.embedSrc"
@@ -85,7 +131,6 @@
               outline: 'none',
               width: '100%',
               height: `${iframeHeightPx}px`,
-              minHeight: `${iframeHeightPx}px`,
               display: 'block',
             }"
             loading="lazy"
@@ -103,19 +148,11 @@
 
 <style scoped>
   /*
-   * Fallback until Orbitype postMessage ({ type: 'zt-calculator-height', height })
-   * arrives. frame-sizing alone is not enough: the public Orbitype shell does not
-   * expose responsive-embedded-sizing on the top-level document.
-   * See https://developer.chrome.com/blog/responsive-iframes
+   * postMessage resize from Orbitype ({ type: 'zt-calculator-height', height }).
+   * Do not use frame-sizing here — it fights the postMessage loop and can grow unboundedly.
    */
   .calculator-embed {
     height: 600px;
-    min-height: 600px;
-  }
-
-  @supports (frame-sizing: content-height) {
-    .calculator-embed {
-      frame-sizing: content-height;
-    }
+    max-height: 1200px;
   }
 </style>
