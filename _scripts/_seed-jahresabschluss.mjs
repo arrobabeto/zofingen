@@ -53,9 +53,9 @@ const sections = [
   },
   {
     title: "Was kostet Ihre Buchhaltung?",
-    body: "Sie erhalten von uns eine transparente Offerte, abgestimmt auf Umfang und Belegmenge Ihres Unternehmens.",
-    ctaLabel: PRICE_CTA,
-    ctaHref: PRICE_HREF,
+    embedSrc:
+      "https://app.orbitype.com/apps/public/8d0844df-fdf7-452d-8336-ecfd15e40498",
+    embedTitle: "Buchhaltungskosten-Rechner Zofingen Treuhand AG",
     dividers: false,
     _orbi: { component: "SectionCalculator" },
   },

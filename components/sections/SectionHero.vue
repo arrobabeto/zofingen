@@ -8,7 +8,9 @@
       body?: string
       ctaLabel?: string
       ctaHref?: string
-      ctaSize?: "fit" | "medium" | "block" | "narrow"
+      ctaSize?: "fit" | "small" | "medium" | "block" | "narrow"
+      ctaSecondaryLabel?: string
+      ctaSecondaryHref?: string
       image: string
       video?: string
       align?: "left" | "center" | "right"
@@ -84,12 +86,31 @@
           >
             {{ body }}
           </p>
-          <SectionButton
-            v-if="ctaLabel"
-            :label="ctaLabel"
-            :href="ctaHref"
-            :size="ctaSize"
-          />
+          <div
+            v-if="ctaLabel || ctaSecondaryLabel"
+            class="flex w-full flex-row flex-wrap items-center gap-3"
+            :class="
+              align === 'left'
+                ? 'justify-center lg:justify-start'
+                : align === 'center'
+                  ? 'justify-center'
+                  : 'justify-center lg:justify-end'
+            "
+          >
+            <SectionButton
+              v-if="ctaLabel"
+              :label="ctaLabel"
+              :href="ctaHref"
+              :size="ctaSecondaryLabel ? 'small' : ctaSize"
+            />
+            <SectionButton
+              v-if="ctaSecondaryLabel"
+              :label="ctaSecondaryLabel"
+              :href="ctaSecondaryHref"
+              size="small"
+              invert
+            />
+          </div>
         </div>
       </div>
     </div>
